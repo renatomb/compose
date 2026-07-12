@@ -1,0 +1,16 @@
+services:
+  neko:
+    image: ghcr.io/m1k1o/neko/chromium:latest
+    restart: unless-stopped
+    shm_size: "2gb"
+    ports:
+      - 8080:8080
+      - 52000-52100:52000-52100/udp
+    environment:
+      NEKO_MEMBER_PROVIDER: "multiuser"
+      NEKO_MEMBER_MULTIUSER_USER_PASSWORD: "<SenhaDoUsuario>"
+      NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD: "<SenhaDoAdmin>"
+      NEKO_SERVER_BIND: "0.0.0.0:8080"
+      NEKO_WEBRTC_EPR: "52000-52100"
+      NEKO_DESKTOP_SCREEN: "1280x720@30"
+      NEKO_SESSION_MERCIFUL_RECONNECT: "true"
