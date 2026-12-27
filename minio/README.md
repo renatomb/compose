@@ -1,0 +1,5 @@
+# MinIO Community Edition (legacy laboratory only)
+
+Important: [MinIO CE](https://github.com/minio/minio/releases) stopped distributing updated prebuilt binaries and its upstream repository is archived. This example builds the final upstream security release from source instead of pulling an older vulnerable image. This is **not** a recommendation for new production deployments; reassess a maintained S3-compatible service before storing sensitive data. No ongoing upstream fixes are guaranteed.
+
+Copy .env.example to .env, set strong root credentials, then run `docker compose up -d --build`. Initial source compilation may require substantial RAM, disk and networking. The S3 endpoint is http://localhost:9000 and console http://localhost:9001. Create limited-permission credentials for applications; keep the root credentials private. This single-node volume is not redundant or a backup. Back up objects and metadata and validate restores. Source is under AGPL-3.0; review upstream licensing if redistributing. No image is published by this repository.

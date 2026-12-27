@@ -1,0 +1,3 @@
+# Vaultwarden
+
+[Vaultwarden](https://github.com/dani-garcia/vaultwarden) is a Bitwarden-compatible server. Copy .env.example to .env, set DOMAIN to the exact external HTTPS URL (localhost is suitable for a local test), temporarily set SIGNUPS_ALLOWED=true and run `docker compose up -d`. Register your account locally, set SIGNUPS_ALLOWED=false and recreate the container. Verify registration is disabled; stored config may override env. No admin token is included or required for routine use. Never expose password vaults over HTTP outside loopback. Use a trusted HTTPS reverse proxy, encrypted backups of /data (including SQLite, attachments and keys), and test restores.

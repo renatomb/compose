@@ -1,0 +1,7 @@
+# Requires ./bootstrap.sh first; Compose 2.24.4+.
+name: supabase
+include:
+  - path:
+      - ./upstream/docker-compose.yml
+      - ./docker-compose.local.yml
+    project_directory: ./upstream

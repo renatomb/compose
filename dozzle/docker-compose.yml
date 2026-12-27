@@ -1,0 +1,14 @@
+name: dozzle
+services:
+  dozzle:
+    image: amir20/dozzle:v11.6.7
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DOZZLE_PORT:-8082}:8080"
+    environment:
+      DOZZLE_AUTH_PROVIDER: simple
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./data:/data

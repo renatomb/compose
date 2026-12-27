@@ -1,0 +1,6 @@
+base-url: "http://localhost:8002"
+listen-http: ":80"
+cache-file: "/var/cache/ntfy/cache.db"
+auth-file: "/var/cache/ntfy/auth.db"
+auth-default-access: "deny-all"
+behind-proxy: false

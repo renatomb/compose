@@ -1,0 +1,23 @@
+name: gitea
+services:
+  server:
+    image: docker.gitea.com/gitea:28.5.0-rootless
+    restart: unless-stopped
+    environment:
+      GITEA__server__ROOT_URL: "${GITEA_ROOT_URL:-http://localhost:3001/}"
+      GITEA__server__SSH_DOMAIN: "${GITEA_SSH_DOMAIN:-localhost}"
+      GITEA__server__SSH_PORT: "${GITEA_SSH_PORT:-2222}"
+      GITEA__server__SSH_LISTEN_PORT: "2222"
+      GITEA__server__START_SSH_SERVER: "true"
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__security__SECRET_KEY: "${GITEA_SECRET_KEY:?Set GITEA_SECRET_KEY}"
+    ports:
+      - "127.0.0.1:${GITEA_PORT:-3001}:3000"
+      - "127.0.0.1:${GITEA_SSH_PORT:-2222}:2222"
+    volumes:
+      - data:/var/lib/gitea
+      - config:/etc/gitea
+volumes:
+  data:
+  config:

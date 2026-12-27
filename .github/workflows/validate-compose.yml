@@ -1,0 +1,22 @@
+name: Validate Docker Compose
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check Compose version
+        run: docker compose version
+      - name: Prepare pinned Supabase configuration
+        run: sh supabase/bootstrap.sh
+      - name: Validate examples (no services started)
+        shell: bash
+        run: bash scripts/validate-compose.sh

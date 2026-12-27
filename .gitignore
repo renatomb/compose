@@ -1,0 +1,18 @@
+# Local secrets / generated environment files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+# Local backups
+*.sql.gz
+*.dump
+backup/
+backups/
+# Generated files from new examples
+/ntfy/cache/
+/ntfy/etc/*
+!/ntfy/etc/server.yml.example
+/paperless-ngx/consume/
+/dozzle/data/
+/supabase/upstream/

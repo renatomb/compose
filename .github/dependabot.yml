@@ -1,0 +1,66 @@
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directories:
+      - /beszel
+      - /chatwoot
+      - /cloudflare-tunnel
+      - /dozzle
+      - /draw.io
+      - /evolution-api
+      - /gitea
+      - /gotify
+      - /guacamole
+      - /homepage
+      - /kimai
+      - /kiwix-serve
+      - /meshcentral
+      - /metube
+      - /mongodb
+      - /mysql-phpmyadmin
+      - /myst
+      - /n8n
+      - /neko
+      - /nextcloud
+      - /nginx-proxy-manager
+      - /ntfy
+      - /ollama
+      - /open-webui
+      - /openvpn-server
+      - /paperless-ngx
+      - /portainer
+      - /postgresql-pgadmin
+      - /proxy-telegram-mtproto
+      - /rustdesk-server
+      - /rutorrent-client
+      - /seafile
+      - /stirling-pdf
+      - /unifi
+      - /uptime-kuma
+      - /vaultwarden
+      - /whisper-api
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      compose-patch-minor:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: mariadb
+        update-types: ["version-update:semver-major"]
+      - dependency-name: mysql
+        update-types: ["version-update:semver-major"]
+      - dependency-name: pgvector/pgvector
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker
+    directory: /minio
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3

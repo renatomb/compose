@@ -1,0 +1,3 @@
+# PostgreSQL + pgAdmin
+
+[PostgreSQL](https://hub.docker.com/_/postgres) and [pgAdmin 4](https://www.pgadmin.org/docs/pgadmin4/latest/container_deployment.html). Copy .env.example to .env, set unique passwords and actual pgAdmin email, then run `docker compose up -d`. Open http://localhost:5050, register a server with host postgres, port 5432 and the configured database user/password. Database port is private; use a private Docker network or a carefully controlled loopback bind if needed. Database password and pgAdmin initial credentials are only applied on first initialization. Back up with pg_dump/pg_dumpall and preserve both volumes; do not update PostgreSQL across major versions without migration.

@@ -1,0 +1,3 @@
+# Gitea
+
+[Rootless Gitea](https://docs.gitea.com/installation/install-with-docker-rootless/) using SQLite for a small local Git server. Copy .env.example to .env, generate GITEA_SECRET_KEY (openssl rand -hex 32), then run `docker compose up -d`. Open http://localhost:3001 and finish installation with an administrator. Web registration is disabled by default. SSH is local on port 2222; if changing access, set ROOT_URL and SSH_DOMAIN/SSH_PORT consistently. A public or LAN bind must be a deliberate choice and web access should use HTTPS. Back up both volumes and DB consistently; don't change rootless/rootful image types without migrating the data layout.

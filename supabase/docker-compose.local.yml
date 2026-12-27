@@ -1,0 +1,9 @@
+# Overrides the upstream published ports (Compose >= 2.24.4).
+services:
+  api-gw:
+    ports: !override
+      - "127.0.0.1:8003:8000/tcp"
+  supavisor:
+    ports: !override
+      - "127.0.0.1:5434:5432"
+      - "127.0.0.1:6543:6543"

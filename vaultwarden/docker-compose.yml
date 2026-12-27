@@ -1,0 +1,14 @@
+name: vaultwarden
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.38.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VAULTWARDEN_PORT:-8001}:80"
+    environment:
+      DOMAIN: "${VAULTWARDEN_DOMAIN:?Set VAULTWARDEN_DOMAIN}"
+      SIGNUPS_ALLOWED: "${SIGNUPS_ALLOWED:-false}"
+    volumes:
+      - data:/data
+volumes:
+  data:

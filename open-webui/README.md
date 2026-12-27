@@ -1,0 +1,3 @@
+# Open WebUI
+
+[Open WebUI](https://docs.openwebui.com/) for local models and compatible APIs. Create `ai-local` once (`docker network create ai-local`) and start the Ollama example if needed. Copy .env.example to .env and generate a random WEBUI_SECRET_KEY (`openssl rand -hex 32`). Run `docker compose up -d`, open http://localhost:3002 and create the first administrator locally. Disable signups in the admin UI (persistent settings may override environment variables) and set ENABLE_SIGNUP=false before exposing the service. Change OLLAMA_BASE_URL if using another reachable server. Back up the data volume and secret; keep API tokens private. Public access requires HTTPS and authentication.
