@@ -54,7 +54,7 @@ As novas stacks publicam portas em loopback por padrão. Para acesso remoto, con
 * [seafile](seafile/docker-compose.yml) um [Seafile](https://www.seafile.com/en/home/) server usando [seafileltd/seafile](https://hub.docker.com/r/seafileltd/seafile).
 * [stirling-pdf](stirling-pdf/docker-compose.yml) um [Stirling PDF](https://stirlingtools.com/) server usando [frooodle/s-pdf](https://hub.docker.com/r/frooodle/s-pdf).
 * [supabase](supabase/docker-compose.yml) — Supabase autohospedado com configuração oficial versionada.
-* [traccar](traccar/docker-compose.yml) um [Traccar](https://www.traccar.org/) server usando [traccar/traccar](https://hub.docker.com/r/traccar/traccar).
+* [traccar](traccar/README.md) um [Traccar](https://www.traccar.org/) server usando [traccar/traccar](https://hub.docker.com/r/traccar/traccar).
 * [`unifi`](unifi/docker-compose.yml) um controlador Ubiquiti Unifi para gerenciamento de equipamentos UAP usando [jacobalberty/unifi].
 * [uptime-kuma](uptime-kuma/docker-compose.yml) um [Uptime Kuma](https://uptime.kuma.pet/) server usando [soywiz/uptime-kuma](https://hub.docker.com/r/louislam/uptime-kuma).
 * [vaultwarden](vaultwarden/docker-compose.yml) — Cofre de senhas compatível com Bitwarden.

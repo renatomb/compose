@@ -54,7 +54,7 @@ New examples bind published ports to loopback by default. For remote access, exp
 * [seafile](seafile/docker-compose.yml) a [Seafile](https://www.seafile.com/en/home/) server using [seafileltd/seafile](https://hub.docker.com/r/seafileltd/seafile).
 * [stirling-pdf](stirling-pdf/docker-compose.yml) a [Stirling PDF](https://stirlingtools.com/) server using [frooodle/s-pdf](https://hub.docker.com/r/frooodle/s-pdf).
 * [supabase](supabase/docker-compose.yml) — Self-hosted Supabase using pinned upstream configuration.
-* [traccar](traccar/docker-compose.yml) a [Traccar](https://www.traccar.org/) server using [traccar/traccar](https://hub.docker.com/r/traccar/traccar).
+* [traccar](traccar/README.md) a [Traccar](https://www.traccar.org/) server using [traccar/traccar](https://hub.docker.com/r/traccar/traccar).
 * [`unifi`](unifi/docker-compose.yml) an Ubiquiti Unifi controller for UAP management using [jacobalberty/unifi].
 * [uptime-kuma](uptime-kuma/docker-compose.yml) an [Uptime Kuma](https://uptime.kuma.pet/) server using [soywiz/uptime-kuma](https://hub.docker.com/r/louislam/uptime-kuma).
 * [vaultwarden](vaultwarden/docker-compose.yml) — Bitwarden-compatible password vault.

@@ -54,7 +54,7 @@ Les nouveaux exemples publient les ports sur loopback par défaut. Pour l'accès
 * [seafile](seafile/docker-compose.yml) un [Seafile](https://www.seafile.com/en/home/) serveur en utilisant [seafileltd/seafile](https://hub.docker.com/r/seafileltd/seafile).
 * [stirling-pdf](stirling-pdf/docker-compose.yml) un [Stirling PDF](https://stirlingtools.com/) serveur en utilisant [frooodle/s-pdf](https://hub.docker.com/r/frooodle/s-pdf).
 * [supabase](supabase/docker-compose.yml) — Supabase auto-hébergé avec configuration upstream versionnée.
-* [traccar](traccar/docker-compose.yml) un [Traccar](https://www.traccar.org/) serveur en utilisant [traccar/traccar](https://hub.docker.com/r/traccar/traccar).
+* [traccar](traccar/README.md) un [Traccar](https://www.traccar.org/) serveur en utilisant [traccar/traccar](https://hub.docker.com/r/traccar/traccar).
 * [`unifi`](unifi/docker-compose.yml) un Ubiquiti Unifi contrôleur pour la gestion UAP en utilisant [jacobalberty/unifi].
 * [uptime-kuma](uptime-kuma/docker-compose.yml) un [Uptime Kuma](https://uptime.kuma.pet/) serveur en utilisant [soywiz/uptime-kuma](https://hub.docker.com/r/louislam/uptime-kuma).
 * [vaultwarden](vaultwarden/docker-compose.yml) — Coffre de mots de passe compatible Bitwarden.
