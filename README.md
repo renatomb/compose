@@ -22,8 +22,10 @@ If you need multiple containers in the same file, merge the containers you need 
 
 ## Package contents
 
+* [chatwoot](chatwoot/docker-compose.yml) a [Chatwoot](https://www.chatwoot.com/) Community Edition server.
 * [cloudflare-tunnel](cloudflare-tunnel/docker-compose.yml) a Cloudflare Tunnel using [cloudflare/cloudflared](https://hub.docker.com/r/cloudflare/cloudflared).
 * [draw.io](draw.io/docker-compose.yml) a [draw.io](https://draw.io) server using [jgraph/draw.io](https://hub.docker.com/r/jgraph/drawio).
+* [evolution-api](evolution-api/docker-compose.yml) an [Evolution API](https://github.com/evolution-foundation/evolution-api) server for WhatsApp integration.
 * [guacamole](guacamole/docker-compose.yml) an [Apache Guacamole](https://guacamole.apache.org/) server using [guacamole/guacamole](https://hub.docker.com/r/guacamole/guacamole).
 * [homepage](homepage/docker-compose.yml) a [Homepage](https://gethomepage.dev/latest/) server using [ghcr.io/gethomepage/homepage](https://ghcr.io/gethomepage/homepage).
 * [kimai](kimai/docker-compose.yml) a [Kimai](https://www.kimai.org/) server using [kimai/kimai2](https://hub.docker.com/r/kimai/kimai2).
@@ -45,6 +47,7 @@ If you need multiple containers in the same file, merge the containers you need 
 * [traccar](traccar/docker-compose.yml) a [Traccar](https://www.traccar.org/) server using [traccar/traccar](https://hub.docker.com/r/traccar/traccar).
 * [`unifi`](unifi/docker-compose.yml) an Ubiquiti Unifi controller for UAP management using [jacobalberty/unifi].
 * [uptime-kuma](uptime-kuma/docker-compose.yml) an [Uptime Kuma](https://uptime.kuma.pet/) server using [soywiz/uptime-kuma](https://hub.docker.com/r/louislam/uptime-kuma).
+* [whisper-api](whisper-api/docker-compose.yml) a local [Speaches](https://github.com/speaches-ai/speaches) transcription API with NVIDIA CUDA.
 
 
 [Docker Compose]: https://docs.docker.com/compose/

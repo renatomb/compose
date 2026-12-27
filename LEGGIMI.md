@@ -22,8 +22,10 @@ Se hai bisogno di più contenitori nello stesso file, unisci i contenitori di cu
 
 ## Contenuto della confezione
 
+* [chatwoot](chatwoot/docker-compose.yml) un server [Chatwoot](https://www.chatwoot.com/) Community Edition.
 * [cloudflare-tunnel](cloudflare-tunnel/docker-compose.yml) uno Cloudflare Tunnel utilizzando [cloudflare/cloudflared](https://hub.docker.com/r/cloudflare/cloudflared).
 * [draw.io](draw.io/docker-compose.yml) uno [draw.io](https://draw.io) server utilizzando [jgraph/draw.io](https://hub.docker.com/r/jgraph/drawio).
+* [evolution-api](evolution-api/docker-compose.yml) un server [Evolution API](https://github.com/evolution-foundation/evolution-api) per l'integrazione con WhatsApp.
 * [guacamole](guacamole/docker-compose.yml) uno [Apache Guacamole](https://guacamole.apache.org/) server utilizzando [guacamole/guacamole](https://hub.docker.com/r/guacamole/guacamole).
 * [homepage](homepage/docker-compose.yml) uno [Homepage](https://gethomepage.dev/latest/) server utilizzando [ghcr.io/gethomepage/homepage](https://ghcr.io/gethomepage/homepage).
 * [kimai](kimai/docker-compose.yml) uno [Kimai](https://www.kimai.org/) server utilizzando [kimai/kimai2](https://hub.docker.com/r/kimai/kimai2).
@@ -45,6 +47,7 @@ Se hai bisogno di più contenitori nello stesso file, unisci i contenitori di cu
 * [traccar](traccar/docker-compose.yml) uno [Traccar](https://www.traccar.org/) server utilizzando [traccar/traccar](https://hub.docker.com/r/traccar/traccar).
 * [`unifi`](unifi/docker-compose.yml) uno Ubiquiti Unifi controller per gestione UAP utilizzando [jacobalberty/unifi].
 * [uptime-kuma](uptime-kuma/docker-compose.yml) uno [Uptime Kuma](https://uptime.kuma.pet/) server utilizzando [soywiz/uptime-kuma](https://hub.docker.com/r/louislam/uptime-kuma).
+* [whisper-api](whisper-api/docker-compose.yml) un'API locale di trascrizione [Speaches](https://github.com/speaches-ai/speaches) con NVIDIA CUDA.
 
 [Docker Compose]: https://docs.docker.com/compose/
 [OpenVPN]: https://openvpn.net/

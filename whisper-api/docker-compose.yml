@@ -1,0 +1,25 @@
+name: whisper-api
+services:
+  speaches:
+    image: ghcr.io/speaches-ai/speaches:${SPEACHES_VERSION:-latest-cuda-12.6.3}
+    restart: unless-stopped
+    environment:
+      API_KEY: ${WHISPER_API_KEY:?Set WHISPER_API_KEY}
+      WHISPER__INFERENCE_DEVICE: cuda
+      WHISPER__COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-float16}
+      STT_MODEL_TTL: ${STT_MODEL_TTL:-300}
+      LOG_LEVEL: info
+      ENABLE_UI: "false"
+    ports:
+      - "127.0.0.1:${WHISPER_PORT:-8000}:8000"
+    volumes:
+      - hf-hub-cache:/home/ubuntu/.cache/huggingface/hub
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+volumes:
+  hf-hub-cache:
