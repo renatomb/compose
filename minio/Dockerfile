@@ -1,4 +1,4 @@
-FROM golang:1.24-alpine AS build
+FROM golang:1.27-alpine AS build
 RUN apk add --no-cache git ca-certificates
 ENV CGO_ENABLED=0
 RUN go install github.com/minio/minio@RELEASE.2025-10-15T17-29-55Z
