@@ -42,7 +42,7 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
   broker:
-    image: redis:7-alpine
+    image: redis:8-alpine
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
