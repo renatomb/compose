@@ -1,15 +1,22 @@
 # Chatwoot Community Edition - laboratorio RMB Informática
 # Based on upstream Chatwoot production architecture (Rails, Sidekiq, pgvector, Redis).
-# Run behind an HTTPS reverse proxy for remote access / integrations.
+# Local/LAN/VPN lab; restrict access using your host/network firewall.
 name: chatwoot
 
+x-chatwoot-environment: &chatwoot-environment
+  RAILS_ENV: production
+  NODE_ENV: production
+  INSTALLATION_ENV: docker
+  SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE}
+  REDIS_URL: redis://redis:6379
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+  SAFE_FETCH_ALLOW_PRIVATE_NETWORK: ${SAFE_FETCH_ALLOW_PRIVATE_NETWORK:-false}
+
 x-chatwoot: &chatwoot
-  image: chatwoot/chatwoot:${CHATWOOT_VERSION:-latest-ce}
+  image: chatwoot/chatwoot:${CHATWOOT_VERSION:-v4.21.0-ce}
   env_file: .env
   environment:
-    RAILS_ENV: production
-    NODE_ENV: production
-    INSTALLATION_ENV: docker
+    <<: *chatwoot-environment
   volumes:
     - ./storage:/app/storage
   restart: unless-stopped
@@ -33,7 +40,8 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    env_file: .env
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
     command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
     volumes:
       - ./redis:/data
@@ -51,13 +59,11 @@ services:
       redis:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${CHATWOOT_PORT:-3000}:3000"
+      - "${CHATWOOT_PORT:-3000}:3000"
     entrypoint: docker/entrypoints/rails.sh
     command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
     environment:
-      RAILS_ENV: production
-      NODE_ENV: production
-      INSTALLATION_ENV: docker
+      <<: *chatwoot-environment
       WEB_CONCURRENCY: "1"
       RAILS_MAX_THREADS: "5"
 
@@ -70,8 +76,5 @@ services:
         condition: service_healthy
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
     environment:
-      RAILS_ENV: production
-      NODE_ENV: production
-      INSTALLATION_ENV: docker
+      <<: *chatwoot-environment
       SIDEKIQ_CONCURRENCY: "5"
-

@@ -1,18 +1,22 @@
 name: evolution-api
 services:
   api:
-    image: evoapicloud/evolution-api:${EVOLUTION_VERSION:-latest}
+    image: evoapicloud/evolution-api:${EVOLUTION_VERSION:-v2.4.0}
     restart: unless-stopped
     env_file: .env
+    environment:
+      AUTHENTICATION_API_KEY: ${AUTHENTICATION_API_KEY:?Set AUTHENTICATION_API_KEY}
+      DATABASE_CONNECTION_URI: "postgresql://evolution:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/evolution_db?schema=evolution_api"
+      OUTBOUND_ALLOW_PRIVATE_NETWORK: ${OUTBOUND_ALLOW_PRIVATE_NETWORK:-false}
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${EVOLUTION_PORT:-8080}:8080"
+      - "${EVOLUTION_PORT:-8080}:8080"
     volumes:
-      - instances:/evolution/instances
+      - ./instances:/evolution/instances
   postgres:
     image: postgres:15
     restart: unless-stopped
@@ -21,7 +25,7 @@ services:
       POSTGRES_USER: evolution
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U evolution -d evolution_db"]
       interval: 10s
@@ -32,13 +36,9 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
-      - redis_data:/data
+      - ./redis:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
-volumes:
-  instances:
-  postgres_data:
-  redis_data:

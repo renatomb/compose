@@ -1,90 +1,105 @@
-# Chatwoot — homelab RMB Informática
+# Chatwoot — laboratório self-hosted
 
-Exemplo de implantação self-hosted do **Chatwoot Community Edition**, para laboratório local com WhatsApp secundário e futuras integrações com Evolution API, n8n, Whisper e Jira.
+Chatwoot Community Edition (v4.21.0-ce), Rails, Sidekiq, PostgreSQL 16 com pgvector e Redis. Interface e API na porta 3000; não precisa de proxy reverso, domínio público, SMTP ou serviços externos para iniciar o laboratório. Os bancos não publicam portas no host.
 
-## Componentes
+## 1. Instalação nova
 
-- Chatwoot Rails (interface e API);
-- Sidekiq (tarefas assíncronas);
-- PostgreSQL 16 com pgvector;
-- Redis com senha;
-- volumes persistentes para dados e anexos.
-
-A Evolution API, o n8n e o Whisper **não** estão incluídos nesta stack inicial. Serão integrados posteriormente, de forma modular.
-
-## Instalação
-
-Requer Docker Engine ou Docker Desktop e Compose V2. Clone o repositório e execute:
+Requer Docker Engine ou Docker Desktop, Compose V2 e shell Bash com OpenSSL (Linux/WSL2). Copie ou clone este diretório e execute dentro dele:
 
 ```bash
-cd chatwoot
-cp .env.example .env
+# Gera as três credenciais uma única vez, sem sobrescrever um .env existente.
+if [ ! -e .env ]; then
+  (
+    set -eu
+    umask 077
+    secret=$(openssl rand -hex 64)
+    pg=$(openssl rand -hex 24)
+    redis=$(openssl rand -hex 24)
+    sed -e "s/^SECRET_KEY_BASE=.*/SECRET_KEY_BASE=$secret/" \
+        -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$pg/" \
+        -e "s/^REDIS_PASSWORD=.*/REDIS_PASSWORD=$redis/" .env.example > .env
+  )
+fi
 mkdir -p postgres redis storage
 ```
 
-Edite `.env` e substitua os placeholders de senha, `REDIS_URL` e `SECRET_KEY_BASE`. Gere uma chave Rails aleatória, por exemplo:
+O Compose já fornece o endereço do Redis e lê sua senha separadamente (Rails, Sidekiq e Redis usam a mesma variável). Não repita nenhuma senha. Mantenha as chaves geradas ao atualizar ou restaurar.
 
-```bash
-openssl rand -hex 64
-```
+### Escolha o endereço antes de iniciar
 
-Gere senhas distintas para PostgreSQL e Redis. **A senha no `REDIS_URL` precisa ser igual à `REDIS_PASSWORD`**; para evitar problemas com URL encoding, prefira gerar senha alfanumérica. O exemplo `localhost` funciona apenas com acesso local ao próprio host; para acesso externo, defina `FRONTEND_URL` com o endereço HTTPS real e configure um reverse proxy.
+Para testar **só o Chatwoot** no navegador da máquina que roda Docker, o padrão `FRONTEND_URL=http://localhost:3000` já serve. Para usar pela LAN, VPN ou integrar com Evolution, edite `FRONTEND_URL` em `.env`. Exemplos:
 
-Inicialização do banco (executar uma vez na instalação):
+| Acesso | FRONTEND_URL |
+| --- | --- |
+| LAN | `http://192.168.1.50:3000` |
+| VPN | `http://100.64.10.20:3000` |
+| DNS interno | `http://chatwoot.lab.example:3000` |
+
+Use o seu endereço real, alcançável também pelos containers de integração. A porta do host é `CHATWOOT_PORT`, publicada em todas as interfaces por padrão; controle o acesso com firewall/LAN/VPN. Não é necessário abrir NAT ou publicar na internet. HTTP está habilitado para a rede de laboratório (`FORCE_SSL=false`); utilize HTTPS para acesso não confiável.
+
+`SAFE_FETCH_ALLOW_PRIVATE_NETWORK=true` no exemplo habilita webhooks e outras requisições SafeFetch para endereços privados, inclusive IPs da VPN. É proposital neste laboratório e corrige a rejeição `Hostname '...' has no public ip addresses`. Esta é uma opção oficial do Chatwoot [introduzida por #14548](https://github.com/chatwoot/chatwoot/pull/14548), não uma liberação por hostname: reduz a proteção SSRF para **toda** a instância. Use apenas em rede e com usuários confiáveis; não encaminhe a porta para a internet. Em produção ou instância acessível a terceiros, reavalie e use `false` com destinos adequados. `localhost` dentro do container continua sendo o próprio container, não a Evolution.
+
+### Subir
 
 ```bash
 docker compose config --quiet
-docker compose up -d postgres redis
+docker compose up -d --wait postgres redis
 docker compose run --rm rails bundle exec rails db:chatwoot_prepare
 docker compose up -d
 docker compose ps
 ```
 
-Interface local: <http://localhost:3000>. A porta é publicada apenas em `127.0.0.1` do host por padrão; **não estará acessível diretamente de outros computadores da LAN**. Para utilizar por outro dispositivo, empregue túnel SSH ou reverse proxy HTTPS autenticado. Antes de habilitar webhooks da Meta, configure URL pública HTTPS e valide o recebimento dos eventos.
+Abra o endereço que definiu acima, por exemplo http://192.168.1.50:3000. Na primeira instalação o Chatwoot abre o assistente para criar a conta e o administrador (cadastro público de outras contas permanece desabilitado). Entre com o e-mail e senha que acabou de criar. Não precisa configurar e-mail para essa conta inicial.
 
-> Atenção: `latest-ce` é uma referência mutável, conveniente no laboratório. Antes de produção, fixe uma versão CE validada e faça backup antes de atualizar.
+Se a interface ainda estiver iniciando, acompanhe `docker compose logs -f rails sidekiq`. Para a integração com WhatsApp, siga o [passo a passo da Evolution API](../evolution-api/README.md#3-integrar-com-chatwoot). Não crie manualmente um inbox de WhatsApp antes: a Evolution cria um inbox do tipo API.
 
-## Operação
+## 2. Atualizar uma instalação que já existe
+
+Não sobrescreva `.env` nem altere senhas, chaves ou nomes de banco. Faça backup antes de atualizar. Se estiver usando o modelo anterior com bind mounts, mantenha `./postgres`, `./redis` e `./storage`.
+
+- Ajuste `FRONTEND_URL` para o IP/DNS escolhido. Em `.env`, acrescente ou ajuste `FORCE_SSL=false` e `SAFE_FETCH_ALLOW_PRIVATE_NETWORK=true` para o laboratório.
+- Remova a linha antiga `REDIS_URL` com a senha embutida; o Compose agora usa `REDIS_URL=redis://redis:6379` com `REDIS_PASSWORD` separado. Mantenha a senha original.
+- Fixe `CHATWOOT_VERSION` na versão em uso (o exemplo atual é v4.21.0-ce). Não faça downgrade de um banco já migrado. Ao mudar a versão da aplicação, siga o procedimento de atualização com backup e `db:chatwoot_prepare`.
+- Se a caixa de entrada já existe, confira a URL do webhook na configuração desse inbox: ela deve apontar para o endereço da Evolution alcançável pelo Sidekiq, não para localhost.
+- Aplique com `docker compose config --quiet` e `docker compose up -d` (recria serviços com a nova configuração). Não precisa preparar o banco novamente se a versão não mudou.
+
+### Instalação que ainda usa named volumes (modelo mais antigo)
+
+Antes de substituir a configuração, execute `docker compose down` **sem** `-v`. Preserve `.env` e as versões das imagens em uso. Com o novo modelo e os containers antigos parados, execute:
 
 ```bash
-docker compose logs -f rails sidekiq
-docker compose ps
-docker compose down
+bash migrate-volumes.sh
+docker compose config --quiet
+docker compose up -d
 ```
 
-PostgreSQL/Redis não publicam portas no host.
+O script copia os volumes `chatwoot_postgres_data`, `chatwoot_redis_data` e `chatwoot_chatwoot_storage` para os bind mounts, sem remover os originais. Se usou outro nome de projeto, passe-o ao script: `bash migrate-volumes.sh meu-projeto`. O script recusa copiar se um volume não existir, estiver em uso ou se um diretório de destino já existir. Mova diretórios de destino antigos para fora do caminho (preserve os dados) antes de executar. Não execute a migração em uma instalação que já utiliza os bind mounts.
 
-## Persistência, backup e migração
+## 3. Backup e transferência
 
-Os dados ficam em bind mounts relativos ao diretório do Compose:
+```text
+chatwoot/
+├── docker-compose.yml
+├── .env
+├── postgres/   # banco e configuração PostgreSQL
+├── redis/      # persistência AOF/RDB
+└── storage/    # anexos compartilhados entre Rails e Sidekiq
+```
 
-- `./postgres`: banco PostgreSQL;
-- `./redis`: persistência Redis (AOF);
-- `./storage`: anexos, compartilhados entre Rails e Sidekiq.
-
-Em Docker Desktop com WSL2, prefira manter a instalação no sistema de arquivos Linux do WSL, não em `/mnt/c`, para preservar permissões e desempenho.
-
-Para backup físico consistente, pare a stack com `docker compose down` e copie o diretório completo da instalação (incluindo `.env`, os três diretórios de dados e o Compose). Preserve proprietários numéricos e permissões, por exemplo com `rsync -a --numeric-ids` executado com privilégios adequados. Proteja o backup, pois contém credenciais e dados de atendimento. Reinicie com `docker compose up -d`.
-
-Para transferir ou restaurar em outro host, copie os mesmos arquivos para o destino, preservando permissões, utilize as mesmas versões das imagens (especialmente PostgreSQL) e execute `docker compose up -d`. Não inicialize um banco novo sobre dados restaurados. Ajuste a URL externa se necessário.
-
-Para um backup lógico adicional do banco em execução:
+Para backup físico consistente: `docker compose down`, copie o diretório inteiro (incluindo o .env) com uma ferramenta que preserve os proprietários numéricos, permissões e links, por exemplo `sudo rsync -aH --numeric-ids ./ /caminho/backup/chatwoot/`, depois `docker compose up -d`. No destino, restaure os mesmos arquivos e versões das imagens, ajuste a URL e execute `docker compose up -d`. Não inicialize um novo banco sobre dados restaurados. Proteja a cópia, que inclui credenciais e mensagens. Um dump lógico complementar:
 
 ```bash
 mkdir -p backups
 docker compose exec -T postgres pg_dump -U chatwoot -d chatwoot -Fc > backups/chatwoot.dump
 ```
 
-O dump não inclui anexos, Redis ou configurações; não substitui o backup completo.
+Esse dump não inclui anexos, Redis ou .env. Em WSL2 guarde o diretório no filesystem Linux (não em /mnt/c). Em hosts com SELinux enforcing, pode ser necessário relabel dos volumes: `:Z` para postgres/redis e `:z` para storage compartilhado. Não use chmod 777.
 
-**Instalações criadas com o modelo anterior:** os named volumes existentes não são migrados automaticamente. Antes de atualizar o Compose, pare a stack antiga sem usar `down -v`, faça backup e copie os dados de `chatwoot_postgres_data`, `chatwoot_redis_data` e `chatwoot_chatwoot_storage` para `./postgres`, `./redis` e `./storage`, respectivamente, preservando permissões e proprietários. Não inicie a nova configuração com diretórios vazios se precisar preservar dados antigos. Mantenha os volumes originais até validar a restauração.
+## 4. Diagnóstico rápido
 
-## Próximas etapas
+- Acesso pela rede: confira `docker compose ps`, IP/DNS, firewall e a porta 3000. Docker Desktop/WSL2 pode precisar de encaminhamento próprio do host para a LAN; teste o endereço a partir do outro dispositivo.
+- Webhook privado rejeitado: confira se `SAFE_FETCH_ALLOW_PRIVATE_NETWORK=true` está presente no .env e se Rails e Sidekiq foram recriados. Veja `docker compose logs -f sidekiq`.
+- Dados parecem vazios após troca do Compose: pare a stack, não inicialize novamente e verifique se os bind mounts contêm os dados migrados.
+- Não publique PostgreSQL ou Redis para integrar as aplicações; use as APIs.
 
-1. Acessar interface e validar uso de memória.
-2. Conectar número secundário (integração a definir).
-3. Receber áudios e armazenar transcrição como nota privada.
-4. Integrar n8n e transcritor Whisper local por API.
-5. Classificação e abertura de tickets no Jira, com prevenção de duplicidade.
-
-Este compose é um exemplo de laboratório, não uma implantação de produção auditada.
+As imagens são prontas, sem Dockerfile. O modelo destina-se a teste local; a configuração foi conferida contra o código da versão indicada, mas a execução integral deve ser validada no host.

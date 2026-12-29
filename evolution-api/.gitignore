@@ -4,3 +4,9 @@
 backups/
 *.sql
 *.sql.gz
+
+/instances/
+/postgres/
+/redis/
+/.migration-*/
+*.dump
