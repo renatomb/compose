@@ -11,7 +11,7 @@ x-chatwoot: &chatwoot
     NODE_ENV: production
     INSTALLATION_ENV: docker
   volumes:
-    - chatwoot_storage:/app/storage
+    - ./storage:/app/storage
   restart: unless-stopped
 
 services:
@@ -23,7 +23,7 @@ services:
       POSTGRES_USER: chatwoot
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD no .env}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U chatwoot -d chatwoot"]
       interval: 10s
@@ -36,7 +36,7 @@ services:
     env_file: .env
     command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
     volumes:
-      - redis_data:/data
+      - ./redis:/data
     healthcheck:
       test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
       interval: 10s
@@ -75,7 +75,3 @@ services:
       INSTALLATION_ENV: docker
       SIDEKIQ_CONCURRENCY: "5"
 
-volumes:
-  postgres_data:
-  redis_data:
-  chatwoot_storage:

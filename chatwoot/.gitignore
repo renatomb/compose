@@ -6,3 +6,8 @@
 backup/
 backups/
 data/
+
+/postgres/
+/redis/
+/storage/
+*.dump

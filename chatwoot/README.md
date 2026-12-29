@@ -19,6 +19,7 @@ Requer Docker Engine ou Docker Desktop e Compose V2. Clone o repositório e exec
 ```bash
 cd chatwoot
 cp .env.example .env
+mkdir -p postgres redis storage
 ```
 
 Edite `.env` e substitua os placeholders de senha, `REDIS_URL` e `SECRET_KEY_BASE`. Gere uma chave Rails aleatória, por exemplo:
@@ -51,7 +52,32 @@ docker compose ps
 docker compose down
 ```
 
-Não utilize `docker compose down -v`, pois isso remove volumes e dados. Backups devem abranger banco PostgreSQL e armazenamento `chatwoot_storage`. PostgreSQL/Redis não publicam portas no host.
+PostgreSQL/Redis não publicam portas no host.
+
+## Persistência, backup e migração
+
+Os dados ficam em bind mounts relativos ao diretório do Compose:
+
+- `./postgres`: banco PostgreSQL;
+- `./redis`: persistência Redis (AOF);
+- `./storage`: anexos, compartilhados entre Rails e Sidekiq.
+
+Em Docker Desktop com WSL2, prefira manter a instalação no sistema de arquivos Linux do WSL, não em `/mnt/c`, para preservar permissões e desempenho.
+
+Para backup físico consistente, pare a stack com `docker compose down` e copie o diretório completo da instalação (incluindo `.env`, os três diretórios de dados e o Compose). Preserve proprietários numéricos e permissões, por exemplo com `rsync -a --numeric-ids` executado com privilégios adequados. Proteja o backup, pois contém credenciais e dados de atendimento. Reinicie com `docker compose up -d`.
+
+Para transferir ou restaurar em outro host, copie os mesmos arquivos para o destino, preservando permissões, utilize as mesmas versões das imagens (especialmente PostgreSQL) e execute `docker compose up -d`. Não inicialize um banco novo sobre dados restaurados. Ajuste a URL externa se necessário.
+
+Para um backup lógico adicional do banco em execução:
+
+```bash
+mkdir -p backups
+docker compose exec -T postgres pg_dump -U chatwoot -d chatwoot -Fc > backups/chatwoot.dump
+```
+
+O dump não inclui anexos, Redis ou configurações; não substitui o backup completo.
+
+**Instalações criadas com o modelo anterior:** os named volumes existentes não são migrados automaticamente. Antes de atualizar o Compose, pare a stack antiga sem usar `down -v`, faça backup e copie os dados de `chatwoot_postgres_data`, `chatwoot_redis_data` e `chatwoot_chatwoot_storage` para `./postgres`, `./redis` e `./storage`, respectivamente, preservando permissões e proprietários. Não inicie a nova configuração com diretórios vazios se precisar preservar dados antigos. Mantenha os volumes originais até validar a restauração.
 
 ## Próximas etapas
 
