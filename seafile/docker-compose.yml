@@ -1,6 +1,6 @@
 services:
   db:
-    image: mariadb:10.5
+    image: mariadb:10.11
     container_name: seafile-mysql
     environment:
       - MYSQL_ROOT_PASSWORD=<uma senha segura>  # Colocar algo como E8efeofe98gewr8ure4Goaer8
@@ -11,7 +11,7 @@ services:
       - seafile-net
 
   memcached:
-    image: memcached:1.5.6
+    image: memcached:1.6.47
     container_name: seafile-memcached
     entrypoint: memcached -m 256
     networks:
