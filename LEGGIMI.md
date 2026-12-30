@@ -21,6 +21,7 @@ I nuovi esempi pubblicano le porte su loopback per impostazione predefinita. Per
 
 * [beszel](beszel/docker-compose.yml) — Monitoraggio leggero di host e container.
 * [chatwoot](chatwoot/docker-compose.yml) un server [Chatwoot](https://www.chatwoot.com/) Community Edition.
+* [chatwoot-evolution](chatwoot-evolution/README.md) — Chatwoot + Evolution API in un unico stack, con PostgreSQL e Redis condivisi.
 * [cloudflare-tunnel](cloudflare-tunnel/docker-compose.yml) uno Cloudflare Tunnel utilizzando [cloudflare/cloudflared](https://hub.docker.com/r/cloudflare/cloudflared).
 * [dozzle](dozzle/docker-compose.yml) — Visualizzatore dei log Docker.
 * [draw.io](draw.io/docker-compose.yml) uno [draw.io](https://draw.io) server utilizzando [jgraph/draw.io](https://hub.docker.com/r/jgraph/drawio).

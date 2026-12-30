@@ -1,0 +1,7 @@
+.env
+.env.tmp.*
+/postgres/
+/redis/
+/storage/
+/instances/
+/backups/

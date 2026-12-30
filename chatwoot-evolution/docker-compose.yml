@@ -1,0 +1,147 @@
+# Chatwoot CE + Evolution API — laboratório LAN/VPN.
+# Toda a configuração de instalação está no início de .env (veja .env.example).
+# As versões estão fixadas; nenhum build ou volume nomeado é necessário.
+name: chatwoot-evolution
+
+x-chatwoot-env: &chatwoot-env
+  RAILS_ENV: production
+  NODE_ENV: production
+  INSTALLATION_ENV: docker
+  FRONTEND_URL: ${CHATWOOT_URL:?Configure CHATWOOT_URL in .env}
+  FORCE_SSL: ${FORCE_SSL:-false}
+  SAFE_FETCH_ALLOW_PRIVATE_NETWORK: ${SAFE_FETCH_ALLOW_PRIVATE_NETWORK:-true}
+  SECRET_KEY_BASE: ${CHATWOOT_SECRET_KEY_BASE:?Run setup.sh}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DATABASE: chatwoot
+  POSTGRES_USERNAME: chatwoot
+  POSTGRES_PASSWORD: ${CHATWOOT_DB_PASSWORD:?Run setup.sh}
+  REDIS_URL: redis://redis:6379/0
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?Run setup.sh}
+  ACTIVE_STORAGE_SERVICE: local
+  ENABLE_ACCOUNT_SIGNUP: "false"
+  RAILS_LOG_TO_STDOUT: "true"
+  LOG_LEVEL: info
+  WEB_CONCURRENCY: "1"
+  RAILS_MAX_THREADS: "5"
+  SIDEKIQ_CONCURRENCY: "5"
+
+x-chatwoot: &chatwoot
+  image: chatwoot/chatwoot:v4.21.0-ce
+  environment: *chatwoot-env
+  volumes:
+    - ./storage:/app/storage
+
+x-db-ready: &db-ready
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+
+x-app-ready: &app-ready
+  <<: *db-ready
+  chatwoot-init:
+    condition: service_completed_successfully
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.2-pg16
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Run setup.sh}
+      CHATWOOT_DB_PASSWORD: ${CHATWOOT_DB_PASSWORD:?Run setup.sh}
+      EVOLUTION_DB_PASSWORD: ${EVOLUTION_DB_PASSWORD:?Run setup.sh}
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+      - ./init-databases.sh:/docker-entrypoint-initdb.d/01-init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U postgres -d postgres -tAc \"SELECT count(*) FROM pg_database WHERE datname IN ('chatwoot','evolution_db')\" | grep -qx 2"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run setup.sh}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - ./redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Executa a preparação oficial do banco e termina; não fica rodando.
+  chatwoot-init:
+    <<: *chatwoot
+    depends_on: *db-ready
+    command: ["bundle", "exec", "rails", "db:chatwoot_prepare"]
+    restart: "no"
+
+  chatwoot:
+    <<: *chatwoot
+    restart: unless-stopped
+    depends_on: *app-ready
+    ports:
+      - "${CHATWOOT_PORT:-3000}:3000"
+    entrypoint: docker/entrypoints/rails.sh
+    command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
+
+  sidekiq:
+    <<: *chatwoot
+    restart: unless-stopped
+    depends_on: *app-ready
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+
+  evolution:
+    image: evoapicloud/evolution-api:v2.4.0
+    restart: unless-stopped
+    depends_on: *app-ready
+    ports:
+      - "${EVOLUTION_PORT:-8080}:8080"
+    environment:
+      SERVER_NAME: evolution
+      SERVER_TYPE: http
+      SERVER_PORT: "8080"
+      SERVER_URL: ${EVOLUTION_URL:?Configure EVOLUTION_URL in .env}
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?Run setup.sh}
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "false"
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: "postgresql://evolution:${EVOLUTION_DB_PASSWORD:?Run setup.sh}@postgres:5432/evolution_db?schema=evolution_api"
+      DATABASE_CONNECTION_CLIENT_NAME: evolution
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "true"
+      DATABASE_SAVE_MESSAGE_UPDATE: "true"
+      DATABASE_SAVE_DATA_CONTACTS: "true"
+      DATABASE_SAVE_DATA_CHATS: "true"
+      DATABASE_SAVE_DATA_LABELS: "true"
+      DATABASE_SAVE_DATA_HISTORIC: "true"
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: "redis://:${REDIS_PASSWORD:?Run setup.sh}@redis:6379/6"
+      CACHE_REDIS_PREFIX_KEY: evolution
+      CACHE_REDIS_SAVE_INSTANCES: "false"
+      CACHE_LOCAL_ENABLED: "false"
+      CHATWOOT_ENABLED: "true"
+      CHATWOOT_MESSAGE_READ: "true"
+      CHATWOOT_MESSAGE_DELETE: "false"
+      CHATWOOT_BOT_CONTACT: "false"
+      # Recursos nativos de integração (etiquetas/status/importação opcional).
+      # Reutiliza a credencial do banco do Chatwoot na rede interna, sem TLS.
+      CHATWOOT_IMPORT_DATABASE_CONNECTION_URI: "postgresql://chatwoot:${CHATWOOT_DB_PASSWORD:?Run setup.sh}@postgres:5432/chatwoot?sslmode=disable"
+      OUTBOUND_ALLOW_PRIVATE_NETWORK: ${OUTBOUND_ALLOW_PRIVATE_NETWORK:-true}
+      WEBHOOK_GLOBAL_ENABLED: "false"
+      RABBITMQ_ENABLED: "false"
+      SQS_ENABLED: "false"
+      TELEMETRY_ENABLED: "false"
+      LOG_LEVEL: ERROR,WARN,INFO
+      DEL_INSTANCE: "false"
+    volumes:
+      - ./instances:/evolution/instances

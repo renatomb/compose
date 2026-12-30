@@ -4,6 +4,7 @@ updates:
     directories:
       - /beszel
       - /chatwoot
+      - /chatwoot-evolution
       - /cloudflare-tunnel
       - /dozzle
       - /draw.io

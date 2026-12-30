@@ -21,6 +21,7 @@ New examples bind published ports to loopback by default. For remote access, exp
 
 * [beszel](beszel/docker-compose.yml) — Lightweight host and container monitoring.
 * [chatwoot](chatwoot/docker-compose.yml) a [Chatwoot](https://www.chatwoot.com/) Community Edition server.
+* [chatwoot-evolution](chatwoot-evolution/README.md) — Chatwoot + Evolution API in one stack, with shared PostgreSQL and Redis.
 * [cloudflare-tunnel](cloudflare-tunnel/docker-compose.yml) a Cloudflare Tunnel using [cloudflare/cloudflared](https://hub.docker.com/r/cloudflare/cloudflared).
 * [dozzle](dozzle/docker-compose.yml) — Docker logs viewer.
 * [draw.io](draw.io/docker-compose.yml) a [draw.io](https://draw.io) server using [jgraph/draw.io](https://hub.docker.com/r/jgraph/drawio).

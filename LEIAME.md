@@ -21,6 +21,7 @@ As novas stacks publicam portas em loopback por padrão. Para acesso remoto, con
 
 * [beszel](beszel/docker-compose.yml) — Monitoramento leve de hosts e contêineres.
 * [chatwoot](chatwoot/docker-compose.yml) um servidor [Chatwoot](https://www.chatwoot.com/) Community Edition.
+* [chatwoot-evolution](chatwoot-evolution/README.md) — Chatwoot + Evolution API em uma única stack, com PostgreSQL e Redis compartilhados.
 * [cloudflare-tunnel](cloudflare-tunnel/docker-compose.yml) um Cloudflare Tunnel usando [cloudflare/cloudflared](https://hub.docker.com/r/cloudflare/cloudflared).
 * [dozzle](dozzle/docker-compose.yml) — Visualizador de logs Docker.
 * [draw.io](draw.io/docker-compose.yml) um [draw.io](https://draw.io) server usando [jgraph/draw.io](https://hub.docker.com/r/jgraph/drawio).
